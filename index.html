@@ -3,6 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@400;600;700&display=swap">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <style>
 :root{
   --bg:#F5F9F8; --surface:#FFFFFF; --ink:#0F2A33; --muted:#557079;
@@ -143,6 +144,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       <h3 data-i18n="c_title">اضغط واتكلم</h3>
       <p class="small" data-i18n="c_sub">محتاج مايك بس. المكالمة من المتصفح ومجانية.</p>
       <p class="msg" id="callMsg" hidden></p>
+      <div id="turnstile"></div>
     </div>
   </div>
 
@@ -207,7 +209,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <script>
 const CONFIG = {
   webCallEndpoint: "https://alhasan.rooyai.com/webhook/white-tooth-web-call",
-  agentId: "agent_d7baef2c7e09df518a09697685"
+  agentId: "agent_d7baef2c7e09df518a09697685",
+  turnstileSiteKey: "0x4AAAAAAGT8KpS2frOT3AkW"
 };
 
 const T = {
@@ -231,14 +234,18 @@ const T = {
   foot:"© 2026 White Tooth Dental Clinic",foot2:"Voice reception powered by AI",
   st_connecting:"Connecting…",st_live:"On call",st_end:"Call ended",
   m_notready:"The voice line isn't connected yet. It goes live once the clinic's booking system is linked.",
-  m_err:"Couldn't start the call. Check that the microphone is allowed, then try again.",lang:"العربية",end:"Tap to hang up"},
+  m_err:"Couldn't start the call. Check that the microphone is allowed, then try again.",
+  m_limit:"Too many call attempts for now. Try again in a little while, or message us on WhatsApp.",
+  m_verify:"We couldn't confirm you're not a robot. Refresh the page and try again.",lang:"العربية",end:"Tap to hang up"},
   ar:{}
 };
 document.querySelectorAll("[data-i18n]").forEach(el=>T.ar[el.dataset.i18n]=el.textContent.trim());
 document.querySelectorAll("[data-i18n-html]").forEach(el=>T.ar[el.dataset.i18nHtml]=el.innerHTML.trim());
 Object.assign(T.ar,{st_connecting:"بيتصل…",st_live:"في مكالمة",st_end:"المكالمة خلصت",
   m_notready:"خط الريسبشن الصوتي لسه مش متوصل. هيشتغل أول ما نربطه بنظام الحجز بتاع العيادة.",
-  m_err:"المكالمة مبدأتش. اتأكد إن المايك مسموح وجرب تاني.",lang:"English",end:"اضغط عشان تقفل"});
+  m_err:"المكالمة مبدأتش. اتأكد إن المايك مسموح وجرب تاني.",
+  m_limit:"محاولات اتصال كتير دلوقتي. جرب كمان شوية، أو ابعتلنا على الواتساب.",
+  m_verify:"مقدرناش نتأكد إنك مش روبوت. اعمل refresh للصفحة وجرب تاني.",lang:"English",end:"اضغط عشان تقفل"});
 
 let lang="ar";
 try{ lang = localStorage.getItem("lang") || "ar"; }catch(e){}
@@ -266,27 +273,54 @@ function setStatus(k){ statusTxt.textContent=T[lang][k]; }
 function show(k){ msg.textContent=T[lang][k]; msg.hidden=false; }
 function setLive(on){ live=on; orb.classList.toggle("live",on); }
 
+// Cloudflare Turnstile: proves the caller is a real person. Tokens are single-use, so we get a fresh one per call.
+let tsWidget=null, tsPending=null, lastStatus=0;
+function settleTurnstile(ok,val){ const p=tsPending; tsPending=null; if(p) ok?p.resolve(val):p.reject(val); }
+function getTurnstileToken(){
+  return new Promise((resolve,reject)=>{
+    if(!window.turnstile) return reject(new Error("turnstile_not_loaded"));
+    tsPending={resolve,reject};
+    if(tsWidget===null){
+      tsWidget=turnstile.render("#turnstile",{
+        sitekey:CONFIG.turnstileSiteKey, action:"web_call", execution:"execute", appearance:"interaction-only",
+        callback:t=>settleTurnstile(true,t),
+        "error-callback":()=>{ settleTurnstile(false,new Error("turnstile_error")); return true; },
+        "timeout-callback":()=>settleTurnstile(false,new Error("turnstile_timeout"))
+      });
+    } else turnstile.reset(tsWidget);
+    turnstile.execute(tsWidget);
+  });
+}
+function errKey(){ return lastStatus===429?"m_limit":lastStatus===403||lastStatus==="ts"?"m_verify":"m_err"; }
+
 async function startCall(){
   if(live || busy){ if(call){ try{ await call.end(); }catch(e){} } return; }
   msg.hidden=true;
   if(!CONFIG.webCallEndpoint){ show("m_notready"); return; }
-  busy=true;
+  busy=true; lastStatus=0;
   try{
     setStatus("st_connecting");
+    let token;
+    try{ token=await getTurnstileToken(); }catch(e){ lastStatus="ts"; throw e; }
     const { RetellClient } = await import("https://cdn.jsdelivr.net/npm/retell-client-js-sdk@3.0.4/+esm");
     const client=new RetellClient({
       key:"unused",
-      fetch:(url,init)=>fetch(CONFIG.webCallEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:init&&init.body})
+      fetch:async(url,init)=>{
+        let body={}; try{ body=JSON.parse((init&&init.body)||"{}"); }catch(e){}
+        const res=await fetch(CONFIG.webCallEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,turnstile_token:token,lang})});
+        lastStatus=res.status;
+        return res;
+      }
     });
     call=client.createWebCall({
       agent_id:CONFIG.agentId,
       hooks:{
         onStatus:s=>{ if(s==="live"){ busy=false; setLive(true); setStatus("st_live"); } else if(s==="ended"){ busy=false; if(live) setStatus("st_end"); setLive(false); } },
-        onError:e=>{ console.error("Retell call error:",e); busy=false; setLive(false); setStatus("st_idle"); show("m_err"); }
+        onError:e=>{ console.error("Retell call error:",e); busy=false; setLive(false); setStatus("st_idle"); show(errKey()); }
       }
     });
     await call.ready;
-  }catch(e){ console.error("Retell call failed:",e); busy=false; setLive(false); setStatus("st_idle"); show("m_err"); }
+  }catch(e){ console.error("Retell call failed:",e); busy=false; setLive(false); setStatus("st_idle"); show(errKey()); }
 }
 document.querySelectorAll("[data-call]").forEach(b=>b.addEventListener("click",startCall));
 </script>
