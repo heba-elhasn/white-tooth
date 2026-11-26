@@ -1,0 +1,293 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>White Tooth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#F5F9F8; --surface:#FFFFFF; --ink:#0F2A33; --muted:#557079;
+  --line:#D9E6E4; --accent:#0E8C7E; --accent-ink:#FFFFFF; --accent-soft:#DDF1EE; --glow:#7FD8CB;
+  --display:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --body:"IBM Plex Sans Arabic","Readex Pro",system-ui,sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1A1F; --surface:#112830; --ink:#E6F2F0; --muted:#93AEB3;
+  --line:#1F3B44; --accent:#3CC2B1; --accent-ink:#06211D; --accent-soft:#143A3A; --glow:#2E9E91; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1A1F; --surface:#112830; --ink:#E6F2F0; --muted:#93AEB3;
+  --line:#1F3B44; --accent:#3CC2B1; --accent-ink:#06211D; --accent-soft:#143A3A; --glow:#2E9E91; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.7}
+.wrap{max-width:1120px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.25;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--glow);outline-offset:3px;border-radius:6px}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:1.05rem}
+.brand svg{flex:none}
+nav{display:flex;gap:20px;font-size:.95rem}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--ink)}
+.lang{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;font:600 .85rem var(--body);cursor:pointer}
+@media (max-width:760px){nav{display:none}}
+
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-block:56px 48px}
+.hero > *{min-width:0}
+.eyebrow{display:inline-block;font-size:.8rem;font-weight:600;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);padding:4px 12px;border-radius:999px;margin-bottom:16px}
+.hero h1{font-size:clamp(2rem,4.6vw,3.2rem);font-weight:700;margin-bottom:16px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.lead{color:var(--muted);font-size:1.1rem;max-width:34em;margin-bottom:28px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:14px 22px;font:600 1rem var(--body);cursor:pointer;text-decoration:none}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.05)}
+@media (max-width:860px){.hero{grid-template-columns:1fr;padding-block:36px}}
+
+.console{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px;display:grid;gap:20px;justify-items:center;text-align:center}
+.status{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.orb{position:relative;width:168px;height:168px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 50% 40%,var(--glow),var(--accent) 70%);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 0 0 10px var(--accent-soft)}
+.orb svg{width:54px;height:54px}
+.orb.live{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 10px var(--accent-soft)}50%{box-shadow:0 0 0 22px var(--accent-soft)}}
+.wave{display:flex;gap:4px;align-items:center;height:28px}
+.wave i{width:4px;border-radius:2px;background:var(--accent);height:6px}
+.orb.live ~ .wave i{animation:w 1s ease-in-out infinite}
+.wave i:nth-child(2n){animation-delay:.15s}.wave i:nth-child(3n){animation-delay:.3s}
+@keyframes w{50%{height:26px}}
+.console h3{font-size:1.15rem}
+.console p.small{font-size:.9rem;color:var(--muted);max-width:28em}
+.msg{font-size:.88rem;color:var(--ink);background:var(--accent-soft);border-radius:10px;padding:10px 14px;max-width:30em}
+@media (prefers-reduced-motion:reduce){.orb.live,.orb.live ~ .wave i{animation:none}}
+
+section{padding-block:56px}
+.sec-head{display:grid;gap:8px;margin-bottom:28px;max-width:40em}
+.sec-head h2{font-size:clamp(1.5rem,3vw,2.1rem)}
+.sec-head p{color:var(--muted)}
+
+.services{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.svc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:grid;gap:8px;align-content:start}
+.svc .tag{font-size:.75rem;color:var(--muted);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.svc h3{font-size:1.1rem}
+.svc p{color:var(--muted);font-size:.95rem}
+@media (max-width:860px){.services{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.services{grid-template-columns:1fr}}
+
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;gap:6px;border-top:2px solid var(--accent);padding-top:16px}
+.steps li::before{counter-increment:s;content:counter(s);font-family:var(--display);font-weight:700;color:var(--accent);font-size:1.4rem}
+.steps h3{font-size:1.05rem}
+.steps p{color:var(--muted);font-size:.95rem}
+@media (max-width:760px){.steps{grid-template-columns:1fr}}
+
+.visit{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;min-width:0}
+.panel h3{font-size:1.1rem;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td{padding:9px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:end;color:var(--muted)}
+tr.off td:last-child{color:var(--accent);font-weight:600}
+.contact{display:grid;gap:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.row span.k{color:var(--muted);font-size:.9rem}
+.row .v{font-weight:600;direction:ltr;unicode-bidi:isolate}
+.copy{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:4px 10px;font:500 .8rem var(--body);cursor:pointer}
+@media (max-width:760px){.visit{grid-template-columns:1fr}}
+
+.note{font-size:.85rem;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:10px 14px;margin-top:28px}
+footer{border-top:1px solid var(--line);padding-block:24px;color:var(--muted);font-size:.85rem}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+
+</head><body>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--accent)" d="M16 4c-3 0-4.5 1.6-7.5 1.6S4 4.8 4 9.5c0 4.2 1.6 6.4 2.6 10.6.9 3.8 1.6 7.9 3.6 7.9 2.4 0 2.2-6.4 5.8-6.4s3.4 6.4 5.8 6.4c2 0 2.7-4.1 3.6-7.9C26.4 15.9 28 13.7 28 9.5c0-4.7-1.5-3.9-4.5-3.9S19 4 16 4z"/></svg>
+      <span data-i18n="brand">White Tooth</span>
+    </div>
+    <nav>
+      <a href="#services" data-i18n="nav1">الخدمات</a>
+      <a href="#booking" data-i18n="nav2">طريقة الحجز</a>
+      <a href="#visit" data-i18n="nav3">المواعيد والعنوان</a>
+    </nav>
+    <button class="lang" id="langBtn" type="button">English</button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <span class="eyebrow" data-i18n="eyebrow">الريسبشن بيرد 24 ساعة</span>
+      <h1 data-i18n-html="h1">احجز ميعادك <em>بصوتك</em>، من غير انتظار على التليفون</h1>
+      <p class="lead" data-i18n="lead">اتكلم مع موظفة الاستقبال الذكية بتاعتنا بالعربي أو الإنجليزي. هتسألك على رقمك، تشوف المواعيد الفاضية، وتحجزلك في دقيقة.</p>
+      <div class="ctas">
+        <button class="btn btn-primary" type="button" data-call data-i18n="cta1">اتكلم مع الريسبشن</button>
+        <a class="btn btn-ghost" href="#services" data-i18n="cta2">شوف الخدمات</a>
+      </div>
+    </div>
+
+    <div class="console" aria-live="polite">
+      <div class="status"><span class="dot"></span><span id="statusTxt" data-i18n="st_idle">الخط جاهز</span></div>
+      <button class="orb" id="orb" type="button" data-call aria-label="Start call">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h3 data-i18n="c_title">اضغط واتكلم</h3>
+      <p class="small" data-i18n="c_sub">محتاج مايك بس. المكالمة من المتصفح ومجانية.</p>
+      <p class="msg" id="callMsg" hidden></p>
+    </div>
+  </div>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 data-i18n="s_title">خدماتنا</h2>
+        <p data-i18n="s_sub">الأسعار بتتحدد بعد الكشف حسب الحالة. الريسبشن هيحجزلك كشف ويحوّلك للدكتور.</p>
+      </div>
+      <div class="services">
+        <article class="svc"><span class="tag" data-i18n="t1">كشف</span><h3 data-i18n="v1">كشف وتنظيف جير</h3><p data-i18n="d1">فحص كامل وأشعة بانوراما لو محتاج، وتنظيف وتلميع.</p></article>
+        <article class="svc"><span class="tag" data-i18n="t2">علاج</span><h3 data-i18n="v2">حشو وعلاج عصب</h3><p data-i18n="d2">حشوات تجميلية بلون السن، وعلاج عصب بالروتاري في جلسة أو اتنين.</p></article>
+        <article class="svc"><span class="tag" data-i18n="t3">تقويم</span><h3 data-i18n="v3">تقويم الأسنان</h3><p data-i18n="d3">تقويم معدني وشفاف للكبار والأطفال، مع متابعة شهرية.</p></article>
+        <article class="svc"><span class="tag" data-i18n="t4">جراحة</span><h3 data-i18n="v4">زراعة الأسنان</h3><p data-i18n="d4">تعويض الأسنان المفقودة بزرعات تيتانيوم وتركيبات ثابتة.</p></article>
+        <article class="svc"><span class="tag" data-i18n="t5">تجميل</span><h3 data-i18n="v5">تبييض وفينير</h3><p data-i18n="d5">تبييض بالليزر في العيادة، وقشور خزفية لابتسامة متناسقة.</p></article>
+        <article class="svc"><span class="tag" data-i18n="t6">أطفال</span><h3 data-i18n="v6">أسنان الأطفال</h3><p data-i18n="d6">جلسات هادية للأطفال، فلورايد وسد شقوق وعلاج الأسنان اللبني.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="booking">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 data-i18n="b_title">الحجز بياخد دقيقة</h2>
+        <p data-i18n="b_sub">نفس الخطوات سواء كلمت الريسبشن من الموقع أو من الواتساب.</p>
+      </div>
+      <ol class="steps">
+        <li><h3 data-i18n="p1">قول رقم تليفونك</h3><p data-i18n="p1d">لو زرتنا قبل كده هنتعرف عليك على طول. لو أول مرة هناخد اسمك بس.</p></li>
+        <li><h3 data-i18n="p2">اختار اليوم والساعة</h3><p data-i18n="p2d">الريسبشن بيشوف جدول الدكاترة لحظياً ويقترح أقرب ميعاد فاضي.</p></li>
+        <li><h3 data-i18n="p3">استلم التأكيد</h3><p data-i18n="p3d">الميعاد بيتسجل في جدول العيادة، وتقدر تلغيه أو تغيّره بنفس الطريقة.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="visit">
+    <div class="wrap">
+      <div class="sec-head"><h2 data-i18n="vi_title">المواعيد والعنوان</h2></div>
+      <div class="visit">
+        <div class="panel">
+          <h3 data-i18n="h_title">مواعيد العمل</h3>
+          <table>
+            <tr><td data-i18n="d_sat">السبت – الأربعاء</td><td>12:00 – 10:00 م</td></tr>
+            <tr><td data-i18n="d_thu">الخميس</td><td>12:00 – 6:00 م</td></tr>
+            <tr class="off"><td data-i18n="d_fri">الجمعة</td><td data-i18n="off">إجازة</td></tr>
+          </table>
+        </div>
+        <div class="panel contact">
+          <h3 data-i18n="ct_title">تواصل معانا</h3>
+          <div class="row"><span class="k" data-i18n="addr_k">العنوان</span><span data-i18n="addr">15 شارع مصدق، الدقي، الجيزة</span></div>
+          <div class="row"><span class="k" data-i18n="ph_k">تليفون</span><span><span class="v" id="ph">+20 100 000 0000</span> <button class="copy" type="button" data-copy="ph" data-i18n="copy">نسخ</button></span></div>
+          <div class="row"><span class="k" data-i18n="wa_k">واتساب</span><span><span class="v" id="wa">+20 100 000 0000</span> <button class="copy" type="button" data-copy="wa" data-i18n="copy">نسخ</button></span></div>
+          <div class="row"><span class="k" data-i18n="map_k">الخريطة</span><a href="https://maps.google.com/?q=Dokki+Giza" target="_blank" rel="noopener" data-i18n="map">افتح في Google Maps</a></div>
+        </div>
+      </div>
+      <p class="note" data-i18n="note">بيانات تجريبية: الاسم والعنوان والأرقام والمواعيد هتتغير ببيانات العيادة الحقيقية.</p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span data-i18n="foot">© 2026 عيادة وايت توث لطب الأسنان</span><span data-i18n="foot2">الريسبشن الصوتي شغال بالذكاء الاصطناعي</span></div></footer>
+
+<script>
+const CONFIG = {
+  webCallEndpoint: "https://alhasan.rooyai.com/webhook/white-tooth-web-call",
+  agentId: "agent_d7baef2c7e09df518a09697685"
+};
+
+const T = {
+  en:{brand:"White Tooth",nav1:"Services",nav2:"How to book",nav3:"Hours & location",eyebrow:"Reception answers 24/7",
+  h1:"Book your visit <em>by voice</em>, no hold music",lead:"Talk to our AI receptionist in Arabic or English. It asks for your phone number, checks open slots, and books you in a minute.",
+  cta1:"Talk to reception",cta2:"See services",st_idle:"Line ready",c_title:"Tap and speak",c_sub:"All you need is a microphone. The call runs in your browser and it's free.",
+  s_title:"Our services",s_sub:"Fees are set after the check-up, based on your case. Reception books the check-up and the doctor takes it from there.",
+  t1:"Check-up",v1:"Check-up & scaling",d1:"Full exam with a panoramic X-ray if needed, plus cleaning and polishing.",
+  t2:"Treatment",v2:"Fillings & root canal",d2:"Tooth-colored fillings and rotary root canal treatment in one or two visits.",
+  t3:"Orthodontics",v3:"Braces & aligners",d3:"Metal and clear braces for adults and children, with monthly follow-ups.",
+  t4:"Surgery",v4:"Dental implants",d4:"Replace missing teeth with titanium implants and fixed crowns.",
+  t5:"Cosmetic",v5:"Whitening & veneers",d5:"In-clinic laser whitening and porcelain veneers for an even smile.",
+  t6:"Kids",v6:"Children's dentistry",d6:"Calm visits for kids: fluoride, fissure sealants and baby-tooth care.",
+  b_title:"Booking takes a minute",b_sub:"The same steps whether you call from the website or message on WhatsApp.",
+  p1:"Say your phone number",p1d:"If you've visited before, we recognize you right away. First time? We just need your name.",
+  p2:"Pick a day and time",p2d:"Reception checks the doctors' live schedule and offers the nearest open slot.",
+  p3:"Get your confirmation",p3d:"The visit goes straight into the clinic calendar. Cancel or reschedule the same way.",
+  vi_title:"Hours & location",h_title:"Opening hours",d_sat:"Saturday – Wednesday",d_thu:"Thursday",d_fri:"Friday",off:"Closed",
+  ct_title:"Contact us",addr_k:"Address",addr:"15 Mosaddak St, Dokki, Giza",ph_k:"Phone",wa_k:"WhatsApp",map_k:"Map",map:"Open in Google Maps",copy:"Copy",copied:"Copied",
+  note:"Sample details: the name, address, numbers and hours will be replaced with the clinic's real information.",
+  foot:"© 2026 White Tooth Dental Clinic",foot2:"Voice reception powered by AI",
+  st_connecting:"Connecting…",st_live:"On call",st_end:"Call ended",
+  m_notready:"The voice line isn't connected yet. It goes live once the clinic's booking system is linked.",
+  m_err:"Couldn't start the call. Check that the microphone is allowed, then try again.",lang:"العربية",end:"Tap to hang up"},
+  ar:{}
+};
+document.querySelectorAll("[data-i18n]").forEach(el=>T.ar[el.dataset.i18n]=el.textContent.trim());
+document.querySelectorAll("[data-i18n-html]").forEach(el=>T.ar[el.dataset.i18nHtml]=el.innerHTML.trim());
+Object.assign(T.ar,{st_connecting:"بيتصل…",st_live:"في مكالمة",st_end:"المكالمة خلصت",
+  m_notready:"خط الريسبشن الصوتي لسه مش متوصل. هيشتغل أول ما نربطه بنظام الحجز بتاع العيادة.",
+  m_err:"المكالمة مبدأتش. اتأكد إن المايك مسموح وجرب تاني.",lang:"English",end:"اضغط عشان تقفل"});
+
+let lang="ar";
+try{ lang = localStorage.getItem("lang") || "ar"; }catch(e){}
+function applyLang(l){
+  lang=l; const d=T[l];
+  document.documentElement.lang=l; document.documentElement.dir = l==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ if(d[el.dataset.i18n]) el.textContent=d[el.dataset.i18n]; });
+  document.querySelectorAll("[data-i18n-html]").forEach(el=>{ el.innerHTML=d[el.dataset.i18nHtml]; });
+  document.getElementById("langBtn").textContent=d.lang;
+  try{ localStorage.setItem("lang",l); }catch(e){}
+}
+document.getElementById("langBtn").onclick=()=>applyLang(lang==="ar"?"en":"ar");
+applyLang(lang);
+
+document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{
+  const el=document.getElementById(b.dataset.copy), txt=el.textContent;
+  const done=()=>{b.textContent=T[lang].copied; setTimeout(()=>b.textContent=T[lang].copy,1500);};
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(done).catch(()=>{getSelection().selectAllChildren(el);});
+  else getSelection().selectAllChildren(el);
+});
+
+const orb=document.getElementById("orb"), statusTxt=document.getElementById("statusTxt"), msg=document.getElementById("callMsg");
+let call=null, live=false, busy=false;
+function setStatus(k){ statusTxt.textContent=T[lang][k]; }
+function show(k){ msg.textContent=T[lang][k]; msg.hidden=false; }
+function setLive(on){ live=on; orb.classList.toggle("live",on); }
+
+async function startCall(){
+  if(live || busy){ if(call){ try{ await call.end(); }catch(e){} } return; }
+  msg.hidden=true;
+  if(!CONFIG.webCallEndpoint){ show("m_notready"); return; }
+  busy=true;
+  try{
+    setStatus("st_connecting");
+    const { RetellClient } = await import("https://cdn.jsdelivr.net/npm/retell-client-js-sdk@3.0.4/+esm");
+    const client=new RetellClient({
+      key:"unused",
+      fetch:(url,init)=>fetch(CONFIG.webCallEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:init&&init.body})
+    });
+    call=client.createWebCall({
+      agent_id:CONFIG.agentId,
+      hooks:{
+        onStatus:s=>{ if(s==="live"){ busy=false; setLive(true); setStatus("st_live"); } else if(s==="ended"){ busy=false; if(live) setStatus("st_end"); setLive(false); } },
+        onError:e=>{ console.error("Retell call error:",e); busy=false; setLive(false); setStatus("st_idle"); show("m_err"); }
+      }
+    });
+    await call.ready;
+  }catch(e){ console.error("Retell call failed:",e); busy=false; setLive(false); setStatus("st_idle"); show("m_err"); }
+}
+document.querySelectorAll("[data-call]").forEach(b=>b.addEventListener("click",startCall));
+</script>
+</body></html>
