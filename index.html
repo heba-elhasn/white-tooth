@@ -302,7 +302,9 @@ async function startCall(){
     setStatus("st_connecting");
     let token;
     try{ token=await getTurnstileToken(); }catch(e){ lastStatus="ts"; throw e; }
-    const { RetellClient } = await import("https://cdn.jsdelivr.net/npm/retell-client-js-sdk@3.0.4/+esm");
+    let RetellClient;
+    try{ ({ RetellClient } = await import("./retell-sdk.js")); }
+    catch(e){ console.warn("Local SDK failed, trying CDN:",e); ({ RetellClient } = await import("https://esm.sh/retell-client-js-sdk@3.0.4")); }
     const client=new RetellClient({
       key:"unused",
       fetch:async(url,init)=>{
