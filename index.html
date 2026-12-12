@@ -236,7 +236,9 @@ const T = {
   m_notready:"The voice line isn't connected yet. It goes live once the clinic's booking system is linked.",
   m_err:"Couldn't start the call. Check that the microphone is allowed, then try again.",
   m_limit:"Too many call attempts for now. Try again in a little while, or message us on WhatsApp.",
-  m_verify:"We couldn't confirm you're not a robot. Refresh the page and try again.",lang:"العربية",end:"Tap to hang up"},
+  m_verify:"We couldn't confirm you're not a robot. Refresh the page and try again.",
+  m_tick:"Tick the \"Verify you are human\" box below to start the call.",
+  m_conn:"Couldn't connect the call. Check your internet connection and try again.",lang:"العربية",end:"Tap to hang up"},
   ar:{}
 };
 document.querySelectorAll("[data-i18n]").forEach(el=>T.ar[el.dataset.i18n]=el.textContent.trim());
@@ -245,7 +247,9 @@ Object.assign(T.ar,{st_connecting:"بيتصل…",st_live:"في مكالمة",st
   m_notready:"خط الريسبشن الصوتي لسه مش متوصل. هيشتغل أول ما نربطه بنظام الحجز بتاع العيادة.",
   m_err:"المكالمة مبدأتش. اتأكد إن المايك مسموح وجرب تاني.",
   m_limit:"محاولات اتصال كتير دلوقتي. جرب كمان شوية، أو ابعتلنا على الواتساب.",
-  m_verify:"مقدرناش نتأكد إنك مش روبوت. اعمل refresh للصفحة وجرب تاني.",lang:"English",end:"اضغط عشان تقفل"});
+  m_verify:"مقدرناش نتأكد إنك مش روبوت. اعمل refresh للصفحة وجرب تاني.",
+  m_tick:"علّم على مربع \"Verify you are human\" اللي تحت عشان المكالمة تبدأ.",
+  m_conn:"المكالمة ما اتوصلتش. اتأكد من النت وجرب تاني.",lang:"English",end:"اضغط عشان تقفل"});
 
 let lang="ar";
 try{ lang = localStorage.getItem("lang") || "ar"; }catch(e){}
@@ -285,44 +289,55 @@ function getTurnstileToken(){
         sitekey:CONFIG.turnstileSiteKey, action:"web_call", execution:"execute", appearance:"interaction-only",
         callback:t=>settleTurnstile(true,t),
         "error-callback":()=>{ settleTurnstile(false,new Error("turnstile_error")); return true; },
-        "timeout-callback":()=>settleTurnstile(false,new Error("turnstile_timeout"))
+        "timeout-callback":()=>settleTurnstile(false,new Error("turnstile_timeout")),
+        "before-interactive-callback":()=>{ show("m_tick"); document.getElementById("turnstile").scrollIntoView({behavior:"smooth",block:"center"}); },
+        "after-interactive-callback":()=>{ msg.hidden=true; }
       });
     } else turnstile.reset(tsWidget);
     turnstile.execute(tsWidget);
   });
 }
-function errKey(){ return lastStatus===429?"m_limit":lastStatus===403||lastStatus==="ts"?"m_verify":"m_err"; }
+function errKey(e){
+  if(lastStatus===429) return "m_limit";
+  if(lastStatus===403||lastStatus==="ts") return "m_verify";
+  if(e&&/NotAllowed|Permission|denied/i.test(String(e.name||"")+String(e.message||e))) return "m_err";
+  return "m_conn";
+}
+let attempt=0;
+function resetCall(k){ busy=false; setLive(false); setStatus(k||"st_idle"); }
 
 async function startCall(){
-  if(live || busy){ if(call){ try{ await call.end(); }catch(e){} } return; }
+  // A tap while connecting or on a call hangs up quietly (no error message).
+  if(live || busy){ attempt++; if(call){ try{ call.stopCall(); }catch(e){} call=null; } resetCall(live?"st_end":"st_idle"); msg.hidden=true; return; }
   msg.hidden=true;
   if(!CONFIG.webCallEndpoint){ show("m_notready"); return; }
-  busy=true; lastStatus=0;
+  busy=true; lastStatus=0; const my=++attempt;
   try{
     setStatus("st_connecting");
     let token;
     try{ token=await getTurnstileToken(); }catch(e){ lastStatus="ts"; throw e; }
-    let RetellClient;
-    try{ ({ RetellClient } = await import("./retell-sdk.js")); }
-    catch(e){ console.warn("Local SDK failed, trying CDN:",e); ({ RetellClient } = await import("https://esm.sh/retell-client-js-sdk@3.0.4")); }
-    const client=new RetellClient({
-      key:"unused",
-      fetch:async(url,init)=>{
-        let body={}; try{ body=JSON.parse((init&&init.body)||"{}"); }catch(e){}
-        const res=await fetch(CONFIG.webCallEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,turnstile_token:token,lang})});
-        lastStatus=res.status;
-        return res;
-      }
-    });
-    call=client.createWebCall({
-      agent_id:CONFIG.agentId,
-      hooks:{
-        onStatus:s=>{ if(s==="live"){ busy=false; setLive(true); setStatus("st_live"); } else if(s==="ended"){ busy=false; if(live) setStatus("st_end"); setLive(false); } },
-        onError:e=>{ console.error("Retell call error:",e); busy=false; setLive(false); setStatus("st_idle"); show(errKey()); }
-      }
-    });
-    await call.ready;
-  }catch(e){ console.error("Retell call failed:",e); busy=false; setLive(false); setStatus("st_idle"); show(errKey()); }
+    if(my!==attempt) return;
+    msg.hidden=true;
+    // n8n creates the call with Retell /v3/create-web-call and returns its connection details.
+    const res=await fetch(CONFIG.webCallEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({turnstile_token:token,lang})});
+    lastStatus=res.status;
+    if(!res.ok) throw new Error("web_call_endpoint_"+res.status);
+    const info=await res.json();
+    if(!info.call_id||!info.access_token) throw new Error("bad_web_call_response");
+    if(my!==attempt) return;
+    let RetellWebClient;
+    try{ ({ RetellWebClient } = await import("./retell-sdk.js")); }
+    catch(e){ console.warn("Local SDK failed, trying CDN:",e); ({ RetellWebClient } = await import("https://esm.sh/retell-client-js-sdk@4.0.0")); }
+    if(my!==attempt) return;
+    const client=new RetellWebClient(); call=client;
+    client.on("call_started",()=>{ if(call!==client) return; busy=false; setLive(true); setStatus("st_live"); });
+    client.on("call_ended",()=>{ if(call!==client) return; call=null; resetCall("st_end"); });
+    client.on("error",m=>{ if(call!==client) return; console.error("Retell call error:",m); try{ client.stopCall(); }catch(e){} call=null; resetCall(); show(errKey(m)); });
+    await client.startCall({ callId:info.call_id, accessToken:info.access_token, transport:info.transport||"gateway", iceServers:info.ice_servers });
+  }catch(e){
+    if(my!==attempt) return;
+    console.error("Retell call failed:",e); call=null; resetCall(); show(errKey(e));
+  }
 }
 document.querySelectorAll("[data-call]").forEach(b=>b.addEventListener("click",startCall));
 </script>
